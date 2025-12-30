@@ -62,6 +62,12 @@ const NTreeSelect = defineAsyncComponent(() =>
 const NUpload = defineAsyncComponent(() =>
   import('naive-ui/es/upload').then((res) => res.NUpload),
 );
+const NAutoComplete = defineAsyncComponent(() =>
+  import('naive-ui/es/auto-complete').then((res) => res.NAutoComplete),
+);
+const NButtonGroup = defineAsyncComponent(() =>
+  import('naive-ui/es/button-group').then((res) => res.NButtonGroup),
+);
 
 const withDefaultPlaceholder = <T extends Component>(
   component: T,
@@ -101,6 +107,8 @@ const withDefaultPlaceholder = <T extends Component>(
 export type ComponentType =
   | 'ApiSelect'
   | 'ApiTreeSelect'
+  | 'AutoComplete'
+  | 'ButtonGroup'
   | 'Checkbox'
   | 'CheckboxGroup'
   | 'DatePicker'
@@ -109,6 +117,7 @@ export type ComponentType =
   | 'Input'
   | 'InputNumber'
   | 'RadioGroup'
+  | 'RangePicker'
   | 'Select'
   | 'Space'
   | 'Switch'
@@ -150,6 +159,38 @@ async function initComponentAdapter() {
         visibleEvent: 'onVisibleChange',
       },
     ),
+    AutoComplete: withDefaultPlaceholder(NAutoComplete, 'input'),
+    ButtonGroup: defineComponent({
+      name: 'ButtonGroup',
+      props: {
+        value: { type: [String, Number], default: undefined },
+        options: { type: Array, default: () => [] },
+      },
+      emits: ['update:value'],
+      setup(props, { emit }) {
+        return () =>
+          h(
+            NButtonGroup,
+            { size: 'small' },
+            {
+              default: () =>
+                (props.options as Array<{ label: string; value: any }>).map(
+                  (option) =>
+                    h(
+                      NButton,
+                      {
+                        size: 'small',
+                        type:
+                          props.value === option.value ? 'primary' : 'default',
+                        onClick: () => emit('update:value', option.value),
+                      },
+                      { default: () => option.label },
+                    ),
+                ),
+            },
+          );
+      },
+    }),
     Checkbox: NCheckbox,
     CheckboxGroup: (props, { attrs, slots }) => {
       let defaultSlot;
@@ -192,18 +233,26 @@ async function initComponentAdapter() {
         if (Array.isArray(options)) {
           defaultSlot = () =>
             options.map((option) =>
-              h(attrs.isButton ? NRadioButton : NRadio, option),
+              h(
+                attrs.isButton ? NRadioButton : NRadio,
+                {
+                  value: option.value,
+                  label: option.label,
+                },
+                attrs.isButton ? { default: () => option.label } : undefined,
+              ),
             );
         }
       }
-      const groupRender = h(
-        NRadioGroup,
-        { ...props, ...attrs },
-        { default: defaultSlot },
-      );
-      return attrs.isButton
-        ? h(NSpace, { vertical: true }, () => groupRender)
-        : groupRender;
+      return h(NRadioGroup, { ...props, ...attrs }, { default: defaultSlot });
+    },
+    RangePicker: (props, { attrs }) => {
+      return h(NDatePicker, {
+        ...props,
+        ...attrs,
+        type: 'daterange',
+        clearable: true,
+      });
     },
     Select: withDefaultPlaceholder(NSelect, 'select'),
     Space: NSpace,
