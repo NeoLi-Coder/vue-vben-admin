@@ -5,7 +5,6 @@ import type { Recordable } from '@vben/types';
 import { computed, ref } from 'vue';
 
 import { AuthenticationCodeLogin, z } from '@vben/common-ui';
-import { $t } from '@vben/locales';
 
 defineOptions({ name: 'CodeLogin' });
 
@@ -17,15 +16,15 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenInput',
       componentProps: {
-        placeholder: $t('authentication.mobile'),
+        placeholder: '请输入手机号',
       },
       fieldName: 'phoneNumber',
-      label: $t('authentication.mobile'),
+      label: '手机号',
       rules: z
         .string()
-        .min(1, { message: $t('authentication.mobileTip') })
+        .min(1, { message: '请输入手机号' })
         .refine((v) => /^\d{11}$/.test(v), {
-          message: $t('authentication.mobileErrortip'),
+          message: '手机号格式不正确',
         }),
     },
     {
@@ -34,17 +33,15 @@ const formSchema = computed((): VbenFormSchema[] => {
         codeLength: CODE_LENGTH,
         createText: (countdown: number) => {
           const text =
-            countdown > 0
-              ? $t('authentication.sendText', [countdown])
-              : $t('authentication.sendCode');
+            countdown > 0 ? `${countdown}秒后重新发送` : '发送验证码';
           return text;
         },
-        placeholder: $t('authentication.code'),
+        placeholder: '请输入验证码',
       },
       fieldName: 'code',
-      label: $t('authentication.code'),
+      label: '验证码',
       rules: z.string().length(CODE_LENGTH, {
-        message: $t('authentication.codeTip', [CODE_LENGTH]),
+        message: `请输入${CODE_LENGTH}位验证码`,
       }),
     },
   ];

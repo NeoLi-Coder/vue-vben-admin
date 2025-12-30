@@ -1,21 +1,19 @@
 import type { RouteRecordRaw } from 'vue-router';
 
-import { $t } from '#/locales';
-
 const routes: RouteRecordRaw[] = [
   {
     meta: {
       icon: 'ic:baseline-view-in-ar',
       keepAlive: true,
       order: 1000,
-      title: $t('demos.title'),
+      title: '演示',
     },
     name: 'Demos',
     path: '/demos',
     children: [
       {
         meta: {
-          title: $t('demos.naive'),
+          title: 'Naive UI',
         },
         name: 'NaiveDemos',
         path: '/demos/naive',
@@ -23,7 +21,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         meta: {
-          title: $t('demos.table'),
+          title: 'Table',
         },
         name: 'Table',
         path: '/demos/table',
@@ -31,7 +29,7 @@ const routes: RouteRecordRaw[] = [
       },
       {
         meta: {
-          title: $t('demos.form'),
+          title: '表单',
         },
         name: 'Form',
         path: '/demos/form',

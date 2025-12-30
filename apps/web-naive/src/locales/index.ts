@@ -7,7 +7,6 @@ import {
   setupI18n as coreSetup,
   loadLocalesMapFromDir,
 } from '@vben/locales';
-import { preferences } from '@vben/preferences';
 
 const modules = import.meta.glob('./langs/**/*.json');
 
@@ -28,9 +27,9 @@ async function loadMessages(lang: SupportedLanguagesType) {
 
 async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
   await coreSetup(app, {
-    defaultLocale: preferences.app.locale,
+    defaultLocale: 'zh-CN',
     loadMessages,
-    missingWarn: !import.meta.env.PROD,
+    missingWarn: false,
     ...options,
   });
 }
